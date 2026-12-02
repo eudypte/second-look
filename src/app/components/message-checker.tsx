@@ -5,6 +5,8 @@ import type { Verdict } from "@/lib/types";
 import { ResultCard } from "./result-card";
 
 const MAX_LENGTH = 1_000;
+// The counter only matters once the limit is close.
+const COUNTER_FROM = 900;
 
 interface MessageCheckerProps {
   initialVerdict?: Verdict;
@@ -107,8 +109,42 @@ export function MessageChecker({ initialVerdict, intro }: MessageCheckerProps) {
       {intro}
 
       <section className="checker-card" aria-labelledby="checker-title">
-        <h2 id="checker-title">Paste the message here</h2>
+        <h2 id="checker-title" className="sr-only">
+          Paste the message here
+        </h2>
         <form onSubmit={handleSubmit} noValidate>
+          <label className="sr-only" htmlFor="message-text">
+            Message to check
+          </label>
+          <textarea
+            ref={textAreaRef}
+            id="message-text"
+            name="message"
+            value={text}
+            maxLength={MAX_LENGTH}
+            rows={7}
+            onChange={(event) => {
+              setText(event.target.value);
+              setMessage("");
+            }}
+            placeholder="Paste the whole text message, including any web addresses."
+            disabled={isChecking}
+          />
+
+          <div className="field-details">
+            <p className="form-message" role="status" aria-live="polite">
+              {message}
+            </p>
+            {text.length >= COUNTER_FROM ? (
+              <p
+                className="character-count"
+                aria-label={`${text.length} of 1,000 characters`}
+              >
+                {text.length.toLocaleString()} / 1,000
+              </p>
+            ) : null}
+          </div>
+
           <button
             className="button button-paste"
             type="button"
@@ -146,36 +182,6 @@ export function MessageChecker({ initialVerdict, intro }: MessageCheckerProps) {
             </svg>
             Paste
           </button>
-
-          <label className="sr-only" htmlFor="message-text">
-            Message to check
-          </label>
-          <textarea
-            ref={textAreaRef}
-            id="message-text"
-            name="message"
-            value={text}
-            maxLength={MAX_LENGTH}
-            rows={7}
-            onChange={(event) => {
-              setText(event.target.value);
-              setMessage("");
-            }}
-            placeholder="Paste the whole text message, including any web addresses."
-            disabled={isChecking}
-          />
-
-          <div className="field-details">
-            <p className="form-message" role="status" aria-live="polite">
-              {message}
-            </p>
-            <p
-              className="character-count"
-              aria-label={`${text.length} of 1,000 characters`}
-            >
-              {text.length.toLocaleString()} / 1,000
-            </p>
-          </div>
 
           <button
             className="button button-primary"
