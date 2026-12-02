@@ -39,7 +39,6 @@ export default async function Home({ searchParams }: HomeProps) {
           initialVerdict={initialVerdict}
           intro={
             <section className="intro" aria-labelledby="page-title">
-              <p className="eyebrow">A calmer way to check a worrying text</p>
               <h1 id="page-title">Not sure about a message?</h1>
               <p>
                 Paste it here. We&apos;ll take a second look and explain
